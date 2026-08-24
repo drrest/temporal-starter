@@ -11,6 +11,10 @@ import os
 import sys
 import uuid
 
+from _env import load_env_file
+
+load_env_file()
+
 from temporalio.client import Client
 
 TASK_QUEUE = os.environ.get("TASK_QUEUE", "sdlc")

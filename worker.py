@@ -5,10 +5,17 @@ from __future__ import annotations
 import asyncio
 import os
 
+from _env import load_env_file
+
+# Must run before importing workflows/agents: agents/llm.py reads MODEL_MODE
+# at import time, and workflows.* imports agents.llm transitively.
+load_env_file()
+
 from temporalio.client import Client
 from temporalio.worker import Worker
 
 from workflows.ping import Ping, echo
+from workflows.sdlc import SdlcFlow, run_architect, run_developer, run_qa
 
 TASK_QUEUE = os.environ.get("TASK_QUEUE", "sdlc")
 TARGET = os.environ.get("TEMPORAL_ADDRESS", "localhost:7233")
@@ -20,8 +27,8 @@ async def main() -> None:
     worker = Worker(
         client,
         task_queue=TASK_QUEUE,
-        workflows=[Ping],          # <-- register your workflow here
-        activities=[echo],         # <-- and your activities here
+        workflows=[Ping, SdlcFlow],
+        activities=[echo, run_architect, run_developer, run_qa],
     )
     await worker.run()
 
